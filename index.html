@@ -15,6 +15,14 @@
 <meta name="application-name" content="うなぎ出荷">
 <meta name="theme-color" content="#0E6B5E">
 
+<script>
+  // 通常は、開いた瞬間に出荷アプリへ移る。
+  // 「?setup」付きで開いたときだけ、ホーム画面に追加するための画面を出す。
+  var APP_URL = "https://script.google.com/macros/s/AKfycbxBkibGAspwhlV83xek-unvKpZh8X_krMqiHhv4Sit4_DwKKdipgL9iWLWNAueGOwPoUg/exec";
+  var SETUP = /(^|[?&])setup\b/.test(location.search);
+  if (!SETUP) location.replace(APP_URL);
+</script>
+
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
@@ -27,14 +35,14 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 22px;
-    padding: 32px max(20px, env(safe-area-inset-right, 0px))
-             calc(32px + env(safe-area-inset-bottom, 0px))
+    gap: 20px;
+    padding: 28px max(20px, env(safe-area-inset-right, 0px))
+             calc(28px + env(safe-area-inset-bottom, 0px))
              max(20px, env(safe-area-inset-left, 0px));
     text-align: center;
   }
-  img.mark { width: 150px; height: 150px; border-radius: 34px; }
-  h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: .02em; }
+  img.mark { width: 132px; height: 132px; border-radius: 30px; }
+  h1 { margin: 0; font-size: 25px; font-weight: 800; }
   p.sub { margin: 0; font-size: 15px; color: #6B6257; line-height: 1.7; }
   a.go {
     display: block;
@@ -43,65 +51,48 @@
     background: #0E6B5E;
     color: #FFFFFF;
     text-decoration: none;
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 800;
-    padding: 20px 24px;
+    padding: 18px 24px;
     border-radius: 16px;
-    min-height: 62px;
+    min-height: 58px;
   }
   a.go:active { background: #0A5349; }
-  button.stay {
-    border: 2px solid #E2DDD3;
-    background: #FFFFFF;
-    color: #6B6257;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 700;
-    padding: 12px 20px;
-    border-radius: 12px;
-    min-height: 46px;
-  }
-  [hidden] { display: none !important; }
   .tip {
+    width: 100%;
     max-width: 340px;
-    background: #FCEFD6;
-    color: #6B4708;
-    font-size: 14px;
-    line-height: 1.7;
-    padding: 16px 18px;
-    border-radius: 14px;
+    background: #FFFFFF;
+    border: 2px solid #E2DDD3;
+    border-radius: 16px;
+    padding: 18px 20px;
     text-align: left;
   }
+  .tip h2 { margin: 0 0 10px; font-size: 16px; font-weight: 800; color: #0E6B5E; }
+  .tip p { margin: 0 0 14px; font-size: 15px; line-height: 1.7; color: #3A423F; }
+  .tip p:last-child { margin-bottom: 0; }
+  .tip b { color: #D9622C; }
 </style>
 </head>
 <body>
 
 <img class="mark" src="icon-512.png" alt="うなぎ出荷アプリ">
 <h1>うなぎ出荷</h1>
-<p class="sub" id="sub">アプリをひらいています…</p>
+<p class="sub">この画面をホーム画面に追加すると、<br>次からアイコンひとつで開けます。</p>
 
-<a class="go" id="go" href="https://script.google.com/macros/s/AKfycbxBkibGAspwhlV83xek-unvKpZh8X_krMqiHhv4Sit4_DwKKdipgL9iWLWNAueGOwPoUg/exec">出荷アプリをひらく</a>
-
-<button class="stay" id="stay" type="button">ホーム画面に追加したいので、ここで止める</button>
-
-<div class="tip" id="tip" hidden>
-  <b>ホーム画面への追加のしかた</b><br>
-  iPhone：下の「共有」ボタン → ホーム画面に追加<br>
-  Android：右上の「︙」→ ホーム画面に追加
+<div class="tip">
+  <h2>ホーム画面への追加のしかた</h2>
+  <p><b>iPhone</b><br>画面の下にある「共有」ボタン（四角から上向きの矢印）→ ホーム画面に追加</p>
+  <p><b>Android</b><br>画面の右上にある「⋮」→ ホーム画面に追加</p>
 </div>
 
-<script>
-  (function () {
-    var url = document.getElementById('go').getAttribute('href');
-    var timer = setTimeout(function () { location.replace(url); }, 1500);
+<a class="go" href="https://script.google.com/macros/s/AKfycbxBkibGAspwhlV83xek-unvKpZh8X_krMqiHhv4Sit4_DwKKdipgL9iWLWNAueGOwPoUg/exec">いますぐ出荷アプリをひらく</a>
 
-    document.getElementById('stay').addEventListener('click', function () {
-      clearTimeout(timer);
-      this.hidden = true;
-      document.getElementById('tip').hidden = false;
-      document.getElementById('sub').textContent = '止めました。下の手順で追加してください。';
-    });
-  })();
+<script>
+  // 追加されるアドレスから「?setup」を外しておく。
+  // こうすると、ホーム画面のアイコンは待ち時間ゼロで開く。
+  if (SETUP && window.history && history.replaceState) {
+    try { history.replaceState(null, "", location.pathname); } catch (e) {}
+  }
 </script>
 
 </body>
